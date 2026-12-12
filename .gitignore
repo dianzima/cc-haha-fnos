@@ -1,0 +1,7 @@
+*.fpk
+app/docker/repo/
+app/ui/images/icon_*.png
+ICON.PNG
+ICON_256.PNG
+.DS_Store
+node_modules/
