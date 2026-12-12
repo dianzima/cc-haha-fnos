@@ -1,0 +1,53 @@
+name: build-image
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch pinned upstream source
+        run: bash scripts/prepare.sh
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: app/docker/repo
+          file: app/docker/repo/deploy/server/Dockerfile
+          push: true
+          build-args: |
+            INSTALL_H5=1
+            CN_MIRROR=1
+            APP_VERSION=1.0.0
+          tags: |
+            ghcr.io/dianzima/cc-haha-fnos:1.0.0
+            ghcr.io/dianzima/cc-haha-fnos:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # New GHCR packages start private; anonymous fnOS installs need public.
+      # The installation token may lack packages:admin, so failure is non-fatal.
+      - name: Try to make package public
+        run: |
+          curl -sS -X PATCH \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/user/packages/container/cc-haha-fnos \
+            -d '{"visibility":"public"}' || true

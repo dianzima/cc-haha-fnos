@@ -1,9 +1,9 @@
 appname=cc-haha-fnos
-version=0.9.5
+version=1.0.0
 display_name=CC-Haha 容器版
 desc=Claude Code 工作台：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、Browser Use、IM 接入与 H5 手机访问。
 source=thirdparty
-platform=all
+platform=x86
 maintainer=cc-haha-fnos
 maintainer_url=https://github.com/NanmiCoder/cc-haha
 os_min_version=1.2.1200
@@ -12,4 +12,4 @@ desktop_applaunchname=cc-haha-fnos.main
 service_port=${wizard_service_port}
 checkport=true
 ctl_stop=true
-changelog=首个飞牛 fnOS 版本，基于 cc-haha v0.9.5 无界面服务端，保留 H5、Agent、MCP、技能、定时任务、Browser Use 与 IM 能力。
+changelog=首个应用中心版本：预构建镜像免安装时编译；H5 工作台、多会话、Agent Teams、Workflow、MCP、Skills、定时任务、Browser Use、IM 接入。

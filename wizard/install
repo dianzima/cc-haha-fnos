@@ -16,7 +16,7 @@
         "type": "text",
         "field": "wizard_h5_token",
         "label": "访问令牌",
-        "initValue": "cc-haha-fnos-2026-token",
+        "initValue": "",
         "rules": [
           { "required": true, "message": "请输入访问令牌" },
           { "pattern": "^[A-Za-z0-9_-]{16,64}$", "message": "16-64 位字母、数字、下划线或短横线" }
@@ -33,7 +33,7 @@
       },
       {
         "type": "tips",
-        "helpText": "安装时会在 NAS 上构建镜像，首次安装需要联网并等待较长时间。浏览器打开应用后使用上方令牌登录，手机端可访问同一地址。"
+        "helpText": "访问令牌需自行设置并牢记（16-64 位）；安装完成后浏览器与手机端都用它登录。"
       }
     ]
   },

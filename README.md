@@ -21,17 +21,15 @@ fnOS 应用 cc-haha-fnos（Docker Compose）
 
 ## 构建
 
-前置：`fnpack`、Docker（构建镜像需要）、`curl`、`tar`、`openssl`。
+服务端镜像由 GitHub Actions 预构建并推送到 GHCR：`ghcr.io/dianzima/cc-haha-fnos:1.0.0`。fnOS 安装包只引用该镜像，不再在 NAS 上编译。
 
 ```bash
-# 1. 拉取固定版本的上游源码到 app/docker/repo，并生成图标
-bash scripts/prepare.sh
-
-# 2. 打包 fpk
-fnpack build --nosign        # 本地调试包；上架需配置开发者证书后 fnpack build
+# 本地只打包 fpk（需要 fnpack 与图标；prepare.sh 会生成图标）
+bash scripts/prepare.sh        # 仅生成图标时也可运行
+fnpack build --nosign
 ```
 
-上游版本固定为 `NanmiCoder/cc-haha@da8fac8f36d1174343f177bdd45a9189cbd45ca4`，可在 `scripts/prepare.sh` 中修改。
+镜像构建 workflow：`.github/workflows/build-image.yml`（手动触发或推送 `v*` 标签）。上游版本固定为 `NanmiCoder/cc-haha@da8fac8f36d1174343f177bdd45a9189cbd45ca4`。
 
 ## 安装到 fnOS
 

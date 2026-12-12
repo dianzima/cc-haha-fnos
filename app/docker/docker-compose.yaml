@@ -2,14 +2,7 @@ name: cc-haha-fnos
 
 services:
   cc-haha-server:
-    image: cc-haha-server:fnos
-    build:
-      context: ./repo
-      dockerfile: deploy/server/Dockerfile
-      args:
-        APP_VERSION: "0.9.5-fnos"
-        INSTALL_H5: "1"
-        CN_MIRROR: "1"
+    image: ghcr.io/dianzima/cc-haha-fnos:1.0.0
     container_name: cc-haha-server
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/usr/local/bin/fnos-init.sh"]
