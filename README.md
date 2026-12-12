@@ -46,9 +46,9 @@ fnpack build --nosign
 
 ## 能力与限制
 
-保留：多会话、全局搜索、子 Agent、Agent Teams、Workflow、MCP、Skills、定时任务、用量统计、Browser Use、IM 接入、H5/手机访问、桌面端远程连接。
+保留：多会话、全局搜索、子 Agent、Agent Teams、Workflow、MCP、Skills、定时任务、用量统计、IM 接入、H5/手机访问、桌面端远程连接。
 
-限制：Computer Use 需要真实桌面（无头 NAS 不支持）；桌面端原生窗口/终端/宠物不在 H5 中；OAuth 登录需桌面端完成，纯浏览器请用 API Key；手机 App 的「手机连接」网关默认未启用（手机建议直接用浏览器 H5）。
+限制：Computer Use 需要真实桌面（无头 NAS 不支持）；Browser Use 未包含在默认安装中；桌面端原生窗口/终端/宠物不在 H5 中；OAuth 登录需桌面端完成，纯浏览器请用 API Key；手机 App 的「手机连接」网关默认未启用（手机建议直接用浏览器 H5）。
 
 测试记录见 [docs/TEST-REPORT.md](docs/TEST-REPORT.md)。
 

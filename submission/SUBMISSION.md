@@ -12,13 +12,13 @@
 | 最低系统 | fnOS 1.2.1200 |
 | 服务端口 | 安装时选择，默认 5288 |
 | 内存建议 | ≥ 4 GB |
-| 镜像 | `ghcr.io/dianzima/cc-haha-fnos:1.0.0`（公开） |
+| 镜像 | `ghcr.nju.edu.cn/dianzima/cc-haha-fnos:1.0.0`（GHCR 公开镜像，国内镜像缓存） |
 | 源码 | https://github.com/dianzima/cc-haha-fnos |
 | 上游 | https://github.com/NanmiCoder/cc-haha |
 
 ## 简介
 
-把 cc-haha（Claude Code 工作台）搬到飞牛 NAS：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、Browser Use 与 IM 接入，浏览器/手机直接用 H5，也可用 cc-haha 桌面端远程连接。
+把 cc-haha（Claude Code 工作台）搬到飞牛 NAS：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务与 IM 接入，浏览器/手机直接用 H5，也可用 cc-haha 桌面端远程连接。
 
 ## 功能列表
 
@@ -26,16 +26,16 @@
 - 子 Agent、Agent Teams、动态 Workflow
 - MCP / Skills / 插件管理
 - 定时任务、用量统计、模型请求追踪
-- Browser Use（内置 headless Chromium）
 - H5 / 手机浏览器访问；桌面端远程配对
 - 模型 Provider：Anthropic 兼容 API（向导填写）或桌面端同步
 
 ## 已知限制（需在商店描述中注明）
 
 - Computer Use 需要真实桌面，NAS 无头环境不支持。
+- Browser Use 未随默认安装启用（避免额外 600 MB 浏览器镜像）。
 - 手机 App 的「手机连接」网关未启用，手机请使用浏览器 H5。
 - 应用入口仅管理员可见；访问令牌由安装向导设置。
-- 首次安装需拉取约 1.6 GB 镜像（server + browser），需要外网。
+- 首次安装需拉取约 1 GB 服务端镜像，需要外网。
 - 不含模型凭据，需用户自行配置 API Key。
 
 ## 审核测试步骤

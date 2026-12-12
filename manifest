@@ -1,6 +1,6 @@
 appname=cc-haha-fnos
 version=1.0.0
-display_name=CC-Haha 容器版
+display_name=CC-Haha
 desc=Claude Code 工作台：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、Browser Use、IM 接入与 H5 手机访问。
 source=thirdparty
 platform=x86
