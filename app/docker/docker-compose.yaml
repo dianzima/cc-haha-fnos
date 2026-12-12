@@ -22,11 +22,14 @@ services:
     environment:
       CC_HAHA_SERVER_MODE: "remote"
       CC_HAHA_WORKSPACE_ROOTS: "/workspace"
-      CC_HAHA_CHROME_CDP_URL: "http://127.0.0.1:9222"
+      CC_HAHA_CHROME_CDP_URL: "http://10.127.77.20:9222"
       CC_HAHA_CHROME_NO_SANDBOX: "1"
       PUID: "${TRIM_UID:-10001}"
       PGID: "${TRIM_GID:-10001}"
       TZ: "${TRIM_SYS_TIMEZONE:-Asia/Shanghai}"
+    networks:
+      cc-haha-net:
+        ipv4_address: 10.127.77.10
     volumes:
       - ./init.sh:/usr/local/bin/fnos-init.sh:ro
       - "${TRIM_PKGHOME}/claude:/home/cchaha/.claude"
@@ -39,6 +42,8 @@ services:
     restart: unless-stopped
     ports:
       - "${TRIM_SERVICE_PORT}:8080"
+    networks:
+      - cc-haha-net
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
@@ -48,10 +53,17 @@ services:
     image: chromedp/headless-shell:latest
     container_name: cc-haha-browser
     restart: unless-stopped
-    # Share the server's network namespace: Chrome's DevTools rejects a Host
-    # header that is a container DNS name, but accepts 127.0.0.1.
-    network_mode: "service:cc-haha-server"
-    depends_on:
-      - cc-haha-server
+    # Static IP: Chrome's devtools rejects a Host header that is a container
+    # DNS name, and accepting an IP keeps the sidecar independent from the
+    # server container's network namespace (survives server restarts).
+    networks:
+      cc-haha-net:
+        ipv4_address: 10.127.77.20
     shm_size: "2gb"
     init: true
+
+networks:
+  cc-haha-net:
+    ipam:
+      config:
+        - subnet: 10.127.77.0/24

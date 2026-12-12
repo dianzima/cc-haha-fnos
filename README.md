@@ -12,7 +12,7 @@
 fnOS 应用 cc-haha-fnos（Docker Compose）
 ├─ cc-haha-server   上游无界面服务端（INSTALL_H5=1，内置 Bun + Node 22 + Claude CLI）
 ├─ cc-haha-web      nginx 反代：统一 Web/API/WebSocket，剥离 Origin/代理头
-└─ cc-haha-browser  headless Chromium（Browser Use），与 server 共享网络命名空间
+└─ cc-haha-browser  headless Chromium（Browser Use），通过固定内网 IP 暴露 CDP
 ```
 
 - 安装向导写入 H5 访问令牌；首启自动写入 `~/.claude/cc-haha/settings.json`，桌面入口 URL 自带 `?token=...`。
