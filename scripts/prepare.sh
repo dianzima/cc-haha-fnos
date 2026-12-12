@@ -19,13 +19,13 @@ SRC="$TMP/cc-haha-$UPSTREAM_COMMIT"
 echo "==> staging build context"
 rm -rf "$REPO"
 mkdir -p "$REPO"
-for d in src desktop mobile adapters bin stubs deploy; do
+for d in src desktop mobile adapters bin stubs; do
   cp -a "$SRC/$d" "$REPO/"
 done
+mkdir -p "$REPO/deploy/server"
+cp "$SRC/deploy/server/Dockerfile" "$SRC/deploy/server/entrypoint.sh" "$REPO/deploy/server/"
 cp "$SRC"/package.json "$SRC"/bun.lock "$SRC"/bunfig.toml \
    "$SRC"/preload.ts "$SRC"/tsconfig.json "$SRC"/LICENSE "$SRC"/NOTICE "$REPO/"
-rm -f "$REPO/deploy/server/Caddyfile" "$REPO/deploy/server/nginx.conf" \
-      "$REPO/deploy/server/cc-haha-server.service" "$REPO/deploy/server/install.sh"
 
 # Desktop H5 imports sponsor artwork from docs/
 mkdir -p "$REPO/docs/images"
