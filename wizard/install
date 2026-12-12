@@ -1,0 +1,72 @@
+[
+  {
+    "stepTitle": "CC-Haha 基础设置",
+    "items": [
+      {
+        "type": "text",
+        "field": "wizard_service_port",
+        "label": "Web 访问端口",
+        "initValue": "5288",
+        "rules": [
+          { "required": true, "message": "请输入端口" },
+          { "pattern": "^(1024|[1-9][0-9]{3,4})$", "message": "请输入 1024-65535 之间的端口" }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_h5_token",
+        "label": "访问令牌",
+        "initValue": "cc-haha-fnos-2026-token",
+        "rules": [
+          { "required": true, "message": "请输入访问令牌" },
+          { "pattern": "^[A-Za-z0-9_-]{16,64}$", "message": "16-64 位字母、数字、下划线或短横线" }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_public_url",
+        "label": "外部访问地址（可选）",
+        "initValue": "",
+        "rules": [
+          { "pattern": "^(https?://[^ ]+)?$", "message": "形如 http://192.168.1.10:5288" }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "安装时会在 NAS 上构建镜像，首次安装需要联网并等待较长时间。浏览器打开应用后使用上方令牌登录，手机端可访问同一地址。"
+      }
+    ]
+  },
+  {
+    "stepTitle": "模型服务（可选）",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "留空时可在安装后通过 cc-haha 桌面端连接本机（服务端连接）配置模型；也可以在这里直接填写 Anthropic 兼容接口。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_anthropic_base_url",
+        "label": "API 地址",
+        "initValue": "",
+        "rules": [
+          { "pattern": "^(https?://[^ ]+)?$", "message": "形如 https://api.example.com/anthropic" }
+        ]
+      },
+      {
+        "type": "password",
+        "field": "wizard_anthropic_auth_token",
+        "label": "API Key / Auth Token",
+        "initValue": "",
+        "rules": []
+      },
+      {
+        "type": "text",
+        "field": "wizard_anthropic_model",
+        "label": "默认模型",
+        "initValue": "",
+        "rules": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+ENV_FILE="${TRIM_PKGVAR}/h5.env"
+mkdir -p "${TRIM_PKGVAR}"
+
+TOKEN=$(printf '%s' "${wizard_h5_token:-}" | tr -cd 'A-Za-z0-9_-')
+PUBLIC_URL=$(printf '%s' "${wizard_public_url:-}" | tr -cd 'A-Za-z0-9._:/?=&%-')
+
+{
+  echo "H5_TOKEN=${TOKEN}"
+  echo "H5_PUBLIC_URL=${PUBLIC_URL}"
+  if [ -n "${wizard_anthropic_base_url:-}" ]; then echo "ANTHROPIC_BASE_URL=${wizard_anthropic_base_url}"; fi
+  if [ -n "${wizard_anthropic_auth_token:-}" ]; then echo "ANTHROPIC_AUTH_TOKEN=${wizard_anthropic_auth_token}"; fi
+  if [ -n "${wizard_anthropic_model:-}" ]; then echo "ANTHROPIC_MODEL=${wizard_anthropic_model}"; fi
+} > "${ENV_FILE}"
+chmod 600 "${ENV_FILE}"
+
+# Human-readable access note in the user-visible workspace share.
+WORKSPACE="${TRIM_DATA_SHARE_PATHS%%:*}"
+if [ -n "$WORKSPACE" ] && [ -d "$WORKSPACE" ]; then
+  BASE="${PUBLIC_URL:-http://<NAS-IP>:${wizard_service_port:-5288}}"
+  cat > "${WORKSPACE}/CC-HAHA-访问信息.txt" <<EOF
+CC-Haha 已安装。
+
+浏览器访问（管理员）：${BASE}/?token=${TOKEN}
+手机浏览器访问：${BASE}/
+
+访问令牌：${TOKEN}
+
+从 cc-haha 桌面端远程连接：
+docker exec -it cc-haha-server claude-haha server pair --public-url ${BASE}
+（首次启动的配对串也会打印在日志：docker logs cc-haha-server | grep cchaha）
+
+说明：
+- 项目文件位于本共享目录，容器内路径为 /workspace。
+- Computer Use 需要桌面环境，NAS 无头运行时不支持；Browser Use 可用。
+- 修改令牌可在应用内设置页操作，或重新安装时填写新令牌。
+EOF
+fi
+
+exit 0

@@ -1,0 +1,64 @@
+name: cc-haha-fnos
+
+services:
+  cc-haha-server:
+    image: cc-haha-server:fnos
+    build:
+      context: ./repo
+      dockerfile: deploy/server/Dockerfile
+      args:
+        APP_VERSION: "0.9.5-fnos"
+        INSTALL_H5: "1"
+        CN_MIRROR: "1"
+    container_name: cc-haha-server
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/fnos-init.sh"]
+    command:
+      - bun
+      - --no-env-file
+      - run
+      - ./bin/claude-haha
+      - server
+      - start
+      - --host
+      - 0.0.0.0
+      - --port
+      - "3456"
+      - --workspace-root
+      - /workspace
+    environment:
+      CC_HAHA_SERVER_MODE: "remote"
+      CC_HAHA_WORKSPACE_ROOTS: "/workspace"
+      CC_HAHA_CHROME_CDP_URL: "http://127.0.0.1:9222"
+      CC_HAHA_CHROME_NO_SANDBOX: "1"
+      PUID: "${TRIM_UID:-10001}"
+      PGID: "${TRIM_GID:-10001}"
+      TZ: "${TRIM_SYS_TIMEZONE:-Asia/Shanghai}"
+    volumes:
+      - ./init.sh:/usr/local/bin/fnos-init.sh:ro
+      - "${TRIM_PKGHOME}/claude:/home/cchaha/.claude"
+      - "${TRIM_DATA_SHARE_PATHS}:/workspace"
+      - "${TRIM_PKGVAR}:/run/fnos:ro"
+
+  cc-haha-web:
+    image: nginx:alpine
+    container_name: cc-haha-web
+    restart: unless-stopped
+    ports:
+      - "${TRIM_SERVICE_PORT}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - cc-haha-server
+
+  cc-haha-browser:
+    image: chromedp/headless-shell:latest
+    container_name: cc-haha-browser
+    restart: unless-stopped
+    # Share the server's network namespace: Chrome's DevTools rejects a Host
+    # header that is a container DNS name, but accepts 127.0.0.1.
+    network_mode: "service:cc-haha-server"
+    depends_on:
+      - cc-haha-server
+    shm_size: "2gb"
+    init: true
