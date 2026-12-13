@@ -34,6 +34,9 @@ EOF
   chmod 600 "$SETTINGS"
 fi
 
+# Upstream tarball may lose exec bits on bin/ scripts; restore them.
+chmod +x /app/bin/claude-haha /app/bin/cc-haha 2>/dev/null || true
+
 # Guard against CRLF line endings that break the upstream bash entrypoint.
 sed -i 's/\r$//' /usr/local/bin/cc-haha-entrypoint.sh 2>/dev/null || true
 exec /bin/bash /usr/local/bin/cc-haha-entrypoint.sh "$@"

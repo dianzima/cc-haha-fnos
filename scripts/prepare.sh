@@ -31,6 +31,8 @@ cp "$SRC"/package.json "$SRC"/bun.lock "$SRC"/bunfig.toml \
 mkdir -p "$REPO/docs/images"
 cp -a "$SRC/docs/images/sponsors" "$REPO/docs/images/"
 
+chmod 0755 "$REPO"/bin/*
+
 # Windows checkouts introduce CRLF; upstream shebang scripts must stay LF.
 find "$REPO" -type f \( -name '*.sh' -o -path '*/bin/*' \) -exec sed -i 's/\r$//' {} +
 
