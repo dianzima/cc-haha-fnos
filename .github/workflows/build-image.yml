@@ -26,6 +26,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Login to Aliyun ACR (domestic mirror registry)
+        uses: docker/login-action@v3
+        with:
+          registry: crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
       - name: Build and push server image
         uses: docker/build-push-action@v6
         with:
@@ -39,6 +46,8 @@ jobs:
           tags: |
             ghcr.io/dianzima/cc-haha-fnos:1.0.0
             ghcr.io/dianzima/cc-haha-fnos:latest
+            crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.0
+            crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
