@@ -1,5 +1,5 @@
 appname=cc-haha-fnos
-version=1.0.4
+version=1.0.2
 display_name=CC-Haha
 desc=Claude Code 工作台：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、IM 接入与 H5 手机访问。基于 NanmiCoder/cc-haha（CC-HAHA Community Source License 1.0）。
 source=thirdparty
