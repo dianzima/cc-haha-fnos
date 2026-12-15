@@ -81,9 +81,11 @@ ${ADDRS}
 
 访问令牌：${TOKEN}
 
-从 cc-haha 桌面端远程连接：
-docker exec -it cc-haha-server claude-haha server pair --public-url ${BASE}
-（首次启动的配对串也会打印在日志：docker logs cc-haha-server | grep cchaha）
+从 cc-haha 桌面端连接（可管理模型供应商 / MCP / 技能 / 插件 / Agents / 记忆 / IM 等，H5 里这些只读）：
+飞牛应用中心 → CC-Haha → 设置 → 「生成桌面端配对串」选「生成」并保存，
+配对串会写入本目录 CC-HAHA-桌面端配对.txt（5 分钟内有效），
+在桌面端「设置 → 服务端连接」粘贴即可。
+（命令行等价：docker exec -it cc-haha-server claude-haha server pair --public-url ${BASE}）
 
 说明：
 - 项目文件位于本共享目录，容器内路径为 /workspace。

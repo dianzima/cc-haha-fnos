@@ -27,5 +27,25 @@
         "helpText": "关闭：沿用安装时生成的令牌并自动登录，局域网设备直接打开即可。开启：留空会生成新令牌，填写则用你指定的；浏览器/手机需用 http://<NAS-IP>:<端口>/?token=<令牌> 访问，令牌写在共享目录 CC-HAHA-访问信息.txt。重要：默认免令牌仅适用于可信局域网或 Tailscale / EasyTier 等私密异地组网；如果要从公网访问（端口映射、公网反向代理、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存，再开放端口。"
       }
     ]
+  },
+  {
+    "stepTitle": "桌面端配对",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_pair_mode",
+        "label": "生成桌面端配对串",
+        "initValue": "off",
+        "options": [
+          { "label": "不生成（默认）", "value": "off" },
+          { "label": "生成（写入共享目录 CC-HAHA-桌面端配对.txt，5 分钟内有效）", "value": "on" }
+        ],
+        "rules": []
+      },
+      {
+        "type": "tips",
+        "helpText": "cc-haha 桌面端（Windows/Mac）通过「设置 → 服务端连接」连接本 NAS 后，可在桌面端修改 MCP、技能、插件、Agents、记忆、IM 接入、浏览器操控等设置（这些设置在手机/浏览器 H5 里是锁定的，只能看不能改）。选「生成」并保存后，把共享目录 CC-HAHA-桌面端配对.txt 里的 cchaha://connect?... 整行粘贴到桌面端即可；配对串 5 分钟内有效、只能使用一次，过期就回来再保存一次。"
+      }
+    ]
   }
 ]
