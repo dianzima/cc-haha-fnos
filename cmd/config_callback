@@ -11,13 +11,20 @@ MODE=$(printf '%s' "${wizard_token_mode:-off}" | tr -cd 'a-z')
 # containers already expose.
 inspect_mount() { docker inspect "$1" --format '{{range .Mounts}}{{if eq .Destination "'"$2"'"}}{{.Source}}{{end}}{{end}}' 2>/dev/null | head -n 1; }
 PKGVAR="${TRIM_PKGVAR:-$(inspect_mount cc-haha-server /run/fnos)}"
-PKGHOME="${TRIM_PKGHOME:-$(inspect_mount cc-haha-server /home/cchaha/.claude)}"
+# TRIM_PKGHOME is the app home root (…/cc-haha-fnos); the container mounts its
+# claude subdir at /home/cchaha/.claude. When inspecting the live mount we get
+# that claude dir directly, so do not append /claude twice.
+if [ -n "${TRIM_PKGHOME:-}" ]; then
+  CLAUDE_DIR="${TRIM_PKGHOME}/claude"
+else
+  CLAUDE_DIR=$(inspect_mount cc-haha-server /home/cchaha/.claude)
+fi
 SHARES="${TRIM_DATA_SHARE_PATHS:-$(inspect_mount cc-haha-server /workspace)}"
 SERVICE_PORT="${TRIM_SERVICE_PORT:-$(docker port cc-haha-web 8080/tcp 2>/dev/null | head -n 1 | sed 's/.*://')}"
-: "${PKGVAR:?}" "${PKGHOME:?}" "${SERVICE_PORT:?}"
+: "${PKGVAR:?}" "${CLAUDE_DIR:?}" "${SERVICE_PORT:?}"
 
 ENV_FILE="${PKGVAR}/h5.env"
-SETTINGS="${PKGHOME}/claude/cc-haha/settings.json"
+SETTINGS="${CLAUDE_DIR}/cc-haha/settings.json"
 WORKSPACE="${SHARES%%:*}"
 mkdir -p "${PKGVAR}" "$(dirname "${SETTINGS}")"
 
