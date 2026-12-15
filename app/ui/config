@@ -6,7 +6,7 @@
       "type": "iframe",
       "protocol": "http",
       "port": "${wizard_service_port}",
-      "url": "/?token=${wizard_h5_token}",
+      "url": "/enter",
       "allUsers": false,
       "control": {
         "accessPerm": "readonly"

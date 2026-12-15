@@ -13,19 +13,20 @@
         ]
       },
       {
-        "type": "text",
-        "field": "wizard_h5_token",
-        "label": "访问令牌",
-        "initValue": "",
-        "rules": [
-          { "required": true, "message": "请输入访问令牌" },
-          { "pattern": "^[A-Za-z0-9_-]{16,64}$", "message": "16-64 位字母、数字、下划线或短横线" }
-        ]
+        "type": "radio",
+        "field": "wizard_access_mode",
+        "label": "访问方式",
+        "initValue": "h5",
+        "options": [
+          { "label": "H5 浏览器访问（默认）", "value": "h5" },
+          { "label": "自动检测本机网络地址（列出局域网 / Tailscale 等全部可用地址）", "value": "auto" }
+        ],
+        "rules": []
       },
       {
         "type": "text",
         "field": "wizard_public_url",
-        "label": "外部访问地址（可选）",
+        "label": "外部访问地址（可选，手动指定）",
         "initValue": "",
         "rules": [
           { "pattern": "^(https?://[^ ]+)?$", "message": "形如 http://192.168.1.10:5288" }
@@ -33,7 +34,7 @@
       },
       {
         "type": "tips",
-        "helpText": "访问令牌需自行设置并牢记（16-64 位）；安装完成后浏览器与手机端都用它登录。"
+        "helpText": "安装后即可直接使用：桌面图标自动登录，浏览器/手机打开 http://<NAS-IP>:<端口>/ 也无需填写令牌（令牌自动生成；之后可在飞牛应用中心 → CC-Haha → 设置里开启令牌保护）。选择「自动检测本机网络地址」会把 NAS 上检测到的全部可用地址（局域网 / Tailscale / EasyTier 等）写入工作区共享目录的 CC-HAHA-访问信息.txt。重要：默认免令牌仅适用于可信局域网或 Tailscale / EasyTier 等私密异地组网；如果要从公网访问（端口映射、公网反向代理、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存，再开放端口。"
       }
     ]
   },

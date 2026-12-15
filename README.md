@@ -15,7 +15,8 @@ fnOS 应用 cc-haha-fnos（Docker Compose）
 └─ cc-haha-browser  headless Chromium（Browser Use），通过固定内网 IP 暴露 CDP
 ```
 
-- 安装向导写入 H5 访问令牌；首启自动写入 `~/.claude/cc-haha/settings.json`，桌面入口 URL 自带 `?token=...`。
+- 安装时自动生成 H5 访问令牌（写入工作区 `CC-HAHA-访问信息.txt`），用户无需填写：nginx 对未带凭据的请求自动附带该令牌，桌面入口 `/enter` 自动跳转登录；在飞牛应用中心 → CC-Haha → 设置 →「令牌保护」选「开启」后改为必须带令牌访问（cc-haha 的 H5 令牌设置是 desktop-only，H5 页面里改不了）。向导可选「自动检测本机网络地址」列出局域网/Tailscale 等全部地址。
+- 安全提示：默认免令牌访问（nginx 自动附带安装生成的令牌 / `/enter` 免认证跳转），仅适合局域网使用；不要把服务端口直接映射到公网；公网能访问到该端口前（端口映射、公网反代、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存（或加反代鉴权）。
 - 应用入口仅管理员可见；项目文件挂在共享目录 `cc-haha-fnos/workspace`。
 - 支持向导预置 Anthropic 兼容接口（`ANTHROPIC_BASE_URL/AUTH_TOKEN/MODEL`）。
 
@@ -34,7 +35,7 @@ fnpack build --nosign
 ## 安装到 fnOS
 
 1. 应用中心 → 手动安装 → 选择生成的 `cc-haha-fnos.fpk`。
-2. 向导填写 Web 端口、16–64 位访问令牌、可选外部地址与模型 API。
+2. 向导确认 Web 端口与「访问方式」（默认 H5 / 自动检测本机网络地址），可选填外部地址与模型 API；访问令牌自动生成，无需填写。
 3. 首次启动在 NAS 上构建镜像（国内镜像已加速，内存建议 ≥4 GB，耗时约 10–13 分钟）。
 4. 打开桌面图标进入 H5；手机访问同一地址即可。
 

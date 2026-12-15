@@ -1,0 +1,31 @@
+[
+  {
+    "stepTitle": "访问令牌",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_token_mode",
+        "label": "令牌保护",
+        "initValue": "off",
+        "options": [
+          { "label": "关闭（默认）：局域网内直接访问，无需输入令牌", "value": "off" },
+          { "label": "开启：访问时必须提供令牌", "value": "on" }
+        ],
+        "rules": []
+      },
+      {
+        "type": "password",
+        "field": "wizard_h5_token",
+        "label": "自定义令牌（可选，16-64 位字母数字）",
+        "initValue": "",
+        "rules": [
+          { "pattern": "^([A-Za-z0-9_-]{16,64})?$", "message": "16-64 位字母、数字、下划线或短横线，留空则自动生成" }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "关闭：沿用安装时生成的令牌并自动登录，局域网设备直接打开即可。开启：留空会生成新令牌，填写则用你指定的；浏览器/手机需用 http://<NAS-IP>:<端口>/?token=<令牌> 访问，令牌写在共享目录 CC-HAHA-访问信息.txt。重要：默认免令牌仅适用于可信局域网或 Tailscale / EasyTier 等私密异地组网；如果要从公网访问（端口映射、公网反向代理、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存，再开放端口。"
+      }
+    ]
+  }
+]

@@ -5,6 +5,14 @@ ENV_FILE="${TRIM_PKGVAR}/h5.env"
 mkdir -p "${TRIM_PKGVAR}"
 
 TOKEN=$(printf '%s' "${wizard_h5_token:-}" | tr -cd 'A-Za-z0-9_-')
+# Reuse the existing token on upgrade so the desktop entry keeps working.
+if [ -z "$TOKEN" ] && [ -f "${ENV_FILE}" ]; then
+  TOKEN=$(sed -n 's/^H5_TOKEN=//p' "${ENV_FILE}" | tr -cd 'A-Za-z0-9_-' | head -n 1)
+fi
+# Fresh install: generate one so the wizard never asks the user for a token.
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
+fi
 PUBLIC_URL=$(printf '%s' "${wizard_public_url:-}" | tr -cd 'A-Za-z0-9._:/?=&%-')
 
 {
@@ -15,16 +23,61 @@ PUBLIC_URL=$(printf '%s' "${wizard_public_url:-}" | tr -cd 'A-Za-z0-9._:/?=&%-')
   if [ -n "${wizard_anthropic_model:-}" ]; then echo "ANTHROPIC_MODEL=${wizard_anthropic_model}"; fi
 } > "${ENV_FILE}"
 chmod 600 "${ENV_FILE}"
+# Render the nginx template (keeps a pristine .tpl for later config changes).
+# In-place rewrite preserves the inode of the bind-mounted file.
+DOCKER_DIR="${TRIM_APPDEST:-/var/apps/cc-haha-fnos/target}/docker"
+if [ -f "${DOCKER_DIR}/nginx.conf" ]; then
+  cp -f "${DOCKER_DIR}/nginx.conf" "${DOCKER_DIR}/nginx.conf.tpl"
+  sed "s|__H5_TOKEN__|${TOKEN}|g" "${DOCKER_DIR}/nginx.conf.tpl" > "${DOCKER_DIR}/nginx.conf"
+  docker restart cc-haha-web >/dev/null 2>&1 || true
+fi
+
+# Optional: detect every usable address on this NAS (LAN, Tailscale, VPN...).
+ADDRS=""
+ACCESS_MODE=$(printf '%s' "${wizard_access_mode:-h5}" | tr -cd 'a-z')
+if [ "$ACCESS_MODE" = "auto" ]; then
+  ADDRS=$( (ip -4 -o addr show scope global 2>/dev/null | awk '{print $2" "$4}' || true) | while read -r iface cidr; do
+    case "$iface" in lo|docker*|br-*|veth*|virbr*) continue ;; esac
+    ip="${cidr%%/*}"
+    [ -n "$ip" ] || continue
+    case "$iface" in
+      tailscale*|tun*|wg*|zt*) label="异地组网/VPN" ;;
+      10.*) label="" ;;
+      *) label="局域网" ;;
+    esac
+    case "$ip" in
+      10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) [ -n "$label" ] || label="局域网" ;;
+      *) label="${label:-其他}" ;;
+    esac
+    printf 'http://%s:%s/  （%s · %s）' "$ip" "${wizard_service_port:-5288}" "$iface" "$label"
+    echo
+  done)
+  if [ -z "$ADDRS" ] && command -v hostname >/dev/null 2>&1; then
+    for ip in $(hostname -I 2>/dev/null); do
+      case "$ip" in 127.*|172.1[7-9].*|172.2[0-9].*|172.3[01].*) continue ;; esac
+      printf 'http://%s:%s/' "$ip" "${wizard_service_port:-5288}"
+      echo
+    done
+  fi
+fi
 
 # Human-readable access note in the user-visible workspace share.
 WORKSPACE="${TRIM_DATA_SHARE_PATHS%%:*}"
 if [ -n "$WORKSPACE" ] && [ -d "$WORKSPACE" ]; then
   BASE="${PUBLIC_URL:-http://<NAS-IP>:${wizard_service_port:-5288}}"
+  if [ -z "$PUBLIC_URL" ] && [ -n "$ADDRS" ]; then
+    BASE=$(printf '%s
+' "$ADDRS" | head -n 1 | sed 's/ .*//; s#/$##')
+  fi
   cat > "${WORKSPACE}/CC-HAHA-访问信息.txt" <<EOF
 CC-Haha 已安装。
 
-浏览器访问（管理员）：${BASE}/?token=${TOKEN}
-手机浏览器访问：${BASE}/
+浏览器/手机直接打开（无需令牌）：${BASE}/
+桌面图标：自动登录。
+${ADDRS:+检测到的本机访问地址（任选其一）：
+${ADDRS}
+
+}
 
 访问令牌：${TOKEN}
 
@@ -35,7 +88,8 @@ docker exec -it cc-haha-server claude-haha server pair --public-url ${BASE}
 说明：
 - 项目文件位于本共享目录，容器内路径为 /workspace。
 - Computer Use 需要桌面环境，NAS 无头运行时不支持；Browser Use 可用。
-- 修改令牌可在应用内设置页操作，或重新安装时填写新令牌。
+- 默认无需令牌，仅适合可信局域网或 Tailscale / EasyTier 等私密异地组网。
+- 公网开放该端口前（端口映射、公网反代、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存。
 EOF
 fi
 

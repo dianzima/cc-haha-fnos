@@ -1,2 +1,96 @@
 #!/bin/bash
+# fnOS app settings (wizard/config): switch between open LAN access and token
+# protection. Open mode -> nginx.conf is rendered with the token injected;
+# protected mode -> rendered with an empty token so clients must send their
+# own (settings.json h5Access.token stays the source of truth).
+set -euo pipefail
+
+MODE=$(printf '%s' "${wizard_token_mode:-off}" | tr -cd 'a-z')
+
+# TRIM_* may be missing when run manually; fall back to what the live
+# containers already expose.
+inspect_mount() { docker inspect "$1" --format '{{range .Mounts}}{{if eq .Destination "'"$2"'"}}{{.Source}}{{end}}{{end}}' 2>/dev/null | head -n 1; }
+PKGVAR="${TRIM_PKGVAR:-$(inspect_mount cc-haha-server /run/fnos)}"
+PKGHOME="${TRIM_PKGHOME:-$(inspect_mount cc-haha-server /home/cchaha/.claude)}"
+SHARES="${TRIM_DATA_SHARE_PATHS:-$(inspect_mount cc-haha-server /workspace)}"
+SERVICE_PORT="${TRIM_SERVICE_PORT:-$(docker port cc-haha-web 8080/tcp 2>/dev/null | head -n 1 | sed 's/.*://')}"
+: "${PKGVAR:?}" "${PKGHOME:?}" "${SERVICE_PORT:?}"
+
+ENV_FILE="${PKGVAR}/h5.env"
+SETTINGS="${PKGHOME}/claude/cc-haha/settings.json"
+WORKSPACE="${SHARES%%:*}"
+mkdir -p "${PKGVAR}" "$(dirname "${SETTINGS}")"
+
+TOKEN=$(printf '%s' "${wizard_h5_token:-}" | tr -cd 'A-Za-z0-9_-')
+if [ -f "$SETTINGS" ]; then
+  CUR=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' "$SETTINGS" | head -n 1)
+else
+  CUR=""
+fi
+if [ -z "$TOKEN" ]; then
+  if [ "$MODE" = "on" ]; then
+    TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
+  else
+    TOKEN=$(sed -n 's/^H5_TOKEN=//p' "${ENV_FILE}" 2>/dev/null | tr -cd 'A-Za-z0-9_-' | head -n 1)
+    [ -n "$TOKEN" ] || TOKEN="$CUR"
+    [ -n "$TOKEN" ] || TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
+  fi
+fi
+
+# h5.env: replace or append H5_TOKEN, keep other lines intact.
+if [ -f "$ENV_FILE" ] && grep -q '^H5_TOKEN=' "$ENV_FILE"; then
+  TMP=$(mktemp)
+  sed "s/^H5_TOKEN=.*/H5_TOKEN=${TOKEN}/" "$ENV_FILE" > "$TMP" && cat "$TMP" > "$ENV_FILE" && rm -f "$TMP"
+else
+  echo "H5_TOKEN=${TOKEN}" >> "$ENV_FILE"
+fi
+chmod 600 "$ENV_FILE"
+
+# settings.json: pin the plaintext token (upstream hashes it on read).
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$SETTINGS" "$TOKEN" <<'PY' || true
+import json, sys
+p, tok = sys.argv[1], sys.argv[2]
+try:
+    s = json.load(open(p, encoding='utf-8'))
+except FileNotFoundError:
+    s = {}
+h5 = s.get('h5Access') if isinstance(s.get('h5Access'), dict) else {}
+h5['enabled'] = True
+h5['token'] = tok
+h5.setdefault('allowedOrigins', [])
+s['h5Access'] = h5
+with open(p, 'w', encoding='utf-8') as f:
+    json.dump(s, f, ensure_ascii=False, indent=2)
+PY
+fi
+
+# Render nginx.conf from its pristine copy: open mode injects the token,
+# protected mode leaves it empty (no injection, no root redirect).
+# In-place rewrite keeps the inode of the bind-mounted file, then restart
+# nginx so it re-reads it.
+DOCKER_DIR="${TRIM_APPDEST:-/var/apps/cc-haha-fnos/target}/docker"
+NGINX="${DOCKER_DIR}/nginx.conf"
+INJECT="$TOKEN"
+if [ "$MODE" = "on" ]; then
+  INJECT=""
+fi
+if [ -f "${DOCKER_DIR}/nginx.conf.tpl" ]; then
+  sed "s|__H5_TOKEN__|${INJECT}|g" "${DOCKER_DIR}/nginx.conf.tpl" > "${NGINX}"
+elif [ -f "${NGINX}" ] && grep -q '__H5_TOKEN__' "${NGINX}"; then
+  sed "s|__H5_TOKEN__|${INJECT}|g" "${NGINX}" > "${NGINX}.tmp" && cat "${NGINX}.tmp" > "${NGINX}" && rm -f "${NGINX}.tmp"
+fi
+
+if [ "$MODE" = "on" ]; then
+  if [ -n "$WORKSPACE" ] && [ -d "$WORKSPACE" ]; then
+    printf 'CC-Haha 已开启令牌保护。\n\n浏览器/手机访问：http://<NAS-IP>:%s/?token=%s\n（端口以实际安装端口为准）\n' "${SERVICE_PORT}" "$TOKEN" > "${WORKSPACE}/CC-HAHA-访问信息.txt"
+  fi
+else
+  if [ -n "$WORKSPACE" ] && [ -d "$WORKSPACE" ]; then
+    printf 'CC-Haha 令牌保护已关闭（局域网内直接访问，无需令牌）。\n\n浏览器/手机直接打开：http://<NAS-IP>:%s/\n桌面图标：自动登录。\n' "${SERVICE_PORT}" > "${WORKSPACE}/CC-HAHA-访问信息.txt"
+  fi
+fi
+
+docker restart cc-haha-web >/dev/null 2>&1 || true
+docker restart cc-haha-server >/dev/null 2>&1 || true
 exit 0
