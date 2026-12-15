@@ -1,5 +1,5 @@
 appname=cc-haha-fnos
-version=1.0.2
+version=1.0.1
 display_name=CC-Haha
 desc=Claude Code 工作台：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、IM 接入与 H5 手机访问。基于 NanmiCoder/cc-haha（CC-HAHA Community Source License 1.0）。
 source=thirdparty
@@ -14,4 +14,4 @@ desktop_applaunchname=cc-haha-fnos.main
 service_port=${wizard_service_port}
 checkport=true
 ctl_stop=true
-changelog=安装时自动生成访问令牌、默认免填写即可直接使用（局域网免令牌）；新增访问方式选择（H5 默认 / 自动检测本机网络地址）；新增应用设置「令牌保护」开关；补充上游署名；修复镜像内 CLI 可执行权限，避免模型对话启动失败。；服务端镜像迁移到阿里云 ACR 公开仓库，修复南大镜像站不可用时安装卡在 55% 的问题。
+changelog=安装时自动生成访问令牌、默认免填写即可直接使用（局域网免令牌）；新增访问方式选择（H5 默认 / 自动检测本机网络地址）；新增应用设置「令牌保护」开关；补充上游署名；修复镜像内 CLI 可执行权限，避免模型对话启动失败。服务端镜像迁移到阿里云 ACR 公开仓库，修复南大镜像站不可用时安装卡在 55% 的问题。
