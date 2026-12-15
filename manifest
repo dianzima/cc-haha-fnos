@@ -1,5 +1,5 @@
 appname=cc-haha-fnos
-version=1.0.3
+version=1.0.4
 display_name=CC-Haha
 desc=Claude Code 工作台：多会话、子 Agent、Agent Teams、Workflow 编排、MCP、技能、定时任务、IM 接入与 H5 手机访问。基于 NanmiCoder/cc-haha（CC-HAHA Community Source License 1.0）。
 source=thirdparty
@@ -14,4 +14,4 @@ desktop_applaunchname=cc-haha-fnos.main
 service_port=${wizard_service_port}
 checkport=true
 ctl_stop=true
-changelog=安装时自动生成访问令牌、默认免填写即可直接使用（局域网免令牌）；新增访问方式选择（H5 默认 / 自动检测本机网络地址）；新增应用设置「令牌保护」开关；补充上游署名；修复镜像内 CLI 可执行权限，避免模型对话启动失败。服务端镜像迁移到阿里云 ACR 公开仓库，修复南大镜像站不可用时安装卡在 55% 的问题。应用设置新增「生成桌面端配对串」，把 5 分钟有效的配对串写入共享目录 CC-HAHA-桌面端配对.txt，方便用 cc-haha 桌面端「服务端连接」管理模型供应商、MCP、技能、插件、Agents、记忆、IM 等设置。修复 H5 网页端会话 WebSocket 被反向代理拒绝（CORS origin not allowed）导致消息发不出去、一直转圈的问题。
+changelog=安装时自动生成访问令牌、默认免填写即可直接使用（局域网免令牌）；新增访问方式选择（H5 默认 / 自动检测本机网络地址）；新增应用设置「令牌保护」开关；补充上游署名；修复镜像内 CLI 可执行权限，避免模型对话启动失败。服务端镜像迁移到阿里云 ACR 公开仓库，修复南大镜像站不可用时安装卡在 55% 的问题。应用设置新增「生成桌面端配对串」，把 5 分钟有效的配对串写入共享目录 CC-HAHA-桌面端配对.txt，方便用 cc-haha 桌面端「服务端连接」管理模型供应商、MCP、技能、插件、Agents、记忆、IM 等设置。修复 H5 网页端会话 WebSocket 被反向代理拒绝（CORS origin not allowed）导致消息发不出去、一直转圈的问题。令牌保护开启时自定义令牌留空改为沿用当前令牌（不再每次保存都换新令牌）；nginx 增加同源/无 Origin 校验，拒绝跨站浏览器请求与跨站 WebSocket。

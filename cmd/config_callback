@@ -35,13 +35,11 @@ else
   CUR=""
 fi
 if [ -z "$TOKEN" ]; then
-  if [ "$MODE" = "on" ]; then
-    TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
-  else
-    TOKEN=$(sed -n 's/^H5_TOKEN=//p' "${ENV_FILE}" 2>/dev/null | tr -cd 'A-Za-z0-9_-' | head -n 1)
-    [ -n "$TOKEN" ] || TOKEN="$CUR"
-    [ -n "$TOKEN" ] || TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
-  fi
+  # No custom token given: keep the current one in both modes; only generate
+  # a fresh token when none exists yet.
+  TOKEN=$(sed -n 's/^H5_TOKEN=//p' "${ENV_FILE}" 2>/dev/null | tr -cd 'A-Za-z0-9_-' | head -n 1)
+  [ -n "$TOKEN" ] || TOKEN="$CUR"
+  [ -n "$TOKEN" ] || TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
 fi
 
 # h5.env: replace or append H5_TOKEN, keep other lines intact.
