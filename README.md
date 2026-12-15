@@ -22,7 +22,7 @@ fnOS 应用 cc-haha-fnos（Docker Compose）
 
 ## 构建
 
-服务端镜像由 GitHub Actions 预构建并推送到 GHCR：`ghcr.io/dianzima/cc-haha-fnos:1.0.0`。fnOS 安装包只引用该镜像，不再在 NAS 上编译。
+服务端镜像由 GitHub Actions 预构建并推送到 GHCR：`ghcr.io/dianzima/cc-haha-fnos:1.0.0`，同时推送到阿里云 ACR 公开仓库：`crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.0`。fnOS 安装包默认引用阿里云 ACR 地址（国内可达更稳），不再在 NAS 上编译。
 
 ```bash
 # 本地只打包 fpk（需要 fnpack 与图标；prepare.sh 会生成图标）

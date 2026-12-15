@@ -12,7 +12,7 @@
 | 最低系统 | fnOS 1.2.1200 |
 | 服务端口 | 安装时选择，默认 5288 |
 | 内存建议 | ≥ 4 GB |
-| 镜像 | `ghcr.nju.edu.cn/dianzima/cc-haha-fnos:1.0.0`（GHCR 公开镜像，国内镜像缓存） |
+| 镜像 | `crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.0`（阿里云 ACR 公开镜像，国内直连；GHCR 备份 `ghcr.io/dianzima/cc-haha-fnos:1.0.0`） |
 | 源码 | https://github.com/dianzima/cc-haha-fnos |
 | 上游 | https://github.com/NanmiCoder/cc-haha |
 
