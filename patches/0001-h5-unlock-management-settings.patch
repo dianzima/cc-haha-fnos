@@ -1,6 +1,15 @@
 --- a/src/server/index.ts
 +++ b/src/server/index.ts
-@@ -254,7 +254,9 @@
+@@ -249,12 +249,18 @@
+     return false
+   }
+ 
++  // fnOS patch: the H5 browser client may manage H5 access settings too (single-user NAS).
++  if (classifyH5Request(req, url, context) === 'h5-browser') {
++    return false
++  }
+   if (requiresLocalAccessCredential(url.pathname, context)) {
+     return true
    }
  
    const kind = classifyH5Request(req, url, context)
@@ -11,7 +20,7 @@
  }
  
  function originFromUrl(value: string | null): string | null {
-@@ -1096,7 +1098,8 @@
+@@ -1096,7 +1102,8 @@
              const response = await settleResponseOnRequestAbort(
                req,
                handleApiRequest(req, url, {
