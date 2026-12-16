@@ -39,6 +39,9 @@ jobs:
           context: app/docker/repo
           file: app/docker/repo/deploy/server/Dockerfile
           push: true
+          # Aliyun ACR personal rejects OCI provenance/SBOM attestations (empty descriptor)
+          provenance: false
+          sbom: false
           build-args: |
             INSTALL_H5=1
             CN_MIRROR=1
