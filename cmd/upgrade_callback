@@ -1,30 +1,4 @@
 #!/bin/bash
 set -euo pipefail
-
-# Upgrades from <=1.0.0: pick up the existing token and render the new nginx
-# template. Only reads h5.env — never rewrites it (keeps PUBLIC_URL / ANTHROPIC_*).
-ENV_FILE="${TRIM_PKGVAR}/h5.env"
-mkdir -p "${TRIM_PKGVAR}"
-
-TOKEN=""
-if [ -f "${ENV_FILE}" ]; then
-  TOKEN=$(sed -n 's/^H5_TOKEN=//p' "${ENV_FILE}" | tr -cd 'A-Za-z0-9_-' | head -n 1)
-fi
-if [ -z "$TOKEN" ]; then
-  SETTINGS="${TRIM_PKGHOME}/claude/cc-haha/settings.json"
-  if [ -f "$SETTINGS" ]; then
-    TOKEN=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' "$SETTINGS" | head -n 1)
-  fi
-fi
-if [ -z "$TOKEN" ]; then
-  TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)
-fi
-
-# Render the nginx template (package upgrade refreshed it with placeholders).
-DOCKER_DIR="${TRIM_APPDEST:-/var/apps/cc-haha-fnos/target}/docker"
-if [ -f "${DOCKER_DIR}/nginx.conf" ]; then
-  cp -f "${DOCKER_DIR}/nginx.conf" "${DOCKER_DIR}/nginx.conf.tpl"
-  sed "s|__H5_TOKEN__|${TOKEN}|g" "${DOCKER_DIR}/nginx.conf.tpl" > "${DOCKER_DIR}/nginx.conf"
-  docker restart cc-haha-web >/dev/null 2>&1 || true
-fi
-exit 0
+APP_DEST="${TRIM_APPDEST:-/var/apps/cc-haha-fnos/target}"
+exec python3 "${APP_DEST}/ccfnos/cli.py" upgrade

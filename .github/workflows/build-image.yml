@@ -42,11 +42,11 @@ jobs:
           build-args: |
             INSTALL_H5=1
             CN_MIRROR=1
-            APP_VERSION=1.0.0
+            APP_VERSION=1.0.2
           tags: |
-            ghcr.io/dianzima/cc-haha-fnos:1.0.0
+            ghcr.io/dianzima/cc-haha-fnos:1.0.2
             ghcr.io/dianzima/cc-haha-fnos:latest
-            crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.0
+            crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.2
             crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

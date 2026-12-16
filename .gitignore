@@ -5,3 +5,6 @@ ICON.PNG
 ICON_256.PNG
 .DS_Store
 node_modules/
+
+__pycache__/
+*.pyc

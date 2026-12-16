@@ -1,0 +1,141 @@
+--- a/src/server/index.ts
++++ b/src/server/index.ts
+@@ -254,7 +254,9 @@
+   }
+ 
+   const kind = classifyH5Request(req, url, context)
+-  return kind !== 'local-trusted' && kind !== 'remote-desktop'
++  // fnOS patch: the H5 browser client is a full management client on a single-user NAS;
++  // token protection + the nginx same-origin guard are the security boundary.
++  return kind !== 'local-trusted' && kind !== 'remote-desktop' && kind !== 'h5-browser'
+ }
+ 
+ function originFromUrl(value: string | null): string | null {
+@@ -1096,7 +1098,8 @@
+             const response = await settleResponseOnRequestAbort(
+               req,
+               handleApiRequest(req, url, {
+-                remoteBrowser: requestKind === 'h5-browser',
++                // fnOS patch: h5-browser keeps full management API access (was projected/403).
++                remoteBrowser: false,
+                 requestKind,
+                 serverPort,
+               }),
+--- a/desktop/src/pages/Settings.tsx
++++ b/desktop/src/pages/Settings.tsx
+@@ -1,4 +1,3 @@
+-import { H5Settings } from './settings/H5Settings'
+ import { getDesktopHost } from '@/lib/desktopHost'
+ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+ import {
+@@ -52,7 +51,8 @@
+ import { SERVER_CONNECTION_UI_ENABLED } from '../lib/serverModeState'
+ 
+ export function Settings() {
+-  return getDesktopHost().isDesktop ? <DesktopSettings /> : <H5Settings />
++  // fnOS patch: the H5 browser gets the real settings page instead of the locked H5Settings list.
++  return <DesktopSettings />
+ }
+ 
+ type SettingsNavEntry = {
+@@ -86,7 +86,23 @@
+   (entry) => SERVER_CONNECTION_UI_ENABLED || entry.tab !== 'serverConnection',
+ )
+ 
+-function resolveVisibleSettingsTab(tab: SettingsTab): SettingsTab {
++// fnOS patch: H5 management tabs. The three that cannot work on a headless NAS stay
++// visible but render an explanation instead of the real settings page.
++const H5_SETTINGS_TABS: ReadonlySet<SettingsTab> = new Set<SettingsTab>([
++  'providers', 'h5Access', 'mcp', 'skills', 'plugins', 'agents', 'memory', 'adapters',
++  'browserUse', 'computerUse', 'voice',
++])
++
++const H5_LOCKED_SETTINGS: Partial<Record<SettingsTab, string>> = {
++  browserUse: '浏览器操控需要 Chromium 浏览器组件，飞牛 NAS 版未内置该组件，暂不可用。可改用手机/电脑浏览器，或在电脑端 cc-haha 中操控浏览器。',
++  computerUse: '操作电脑需要图形桌面环境（鼠标、键盘、屏幕），飞牛 NAS 以无头方式运行，没有桌面会话，暂不可用。',
++  voice: '语音输入需要浏览器在 HTTPS 或 localhost 下授予麦克风权限；当前通过 HTTP 局域网地址访问时浏览器会禁用麦克风，暂不可用。可改用电脑端 cc-haha，或配置 HTTPS 后使用。',
++}
++
++function resolveVisibleSettingsTab(tab: SettingsTab, h5 = false): SettingsTab {
++  if (h5 && !H5_SETTINGS_TABS.has(tab)) {
++    return 'providers'
++  }
+   if (!SERVER_CONNECTION_UI_ENABLED && tab === 'serverConnection') {
+     return 'providers'
+   }
+@@ -108,8 +124,9 @@
+ }
+ 
+ export function DesktopSettings() {
++  const isDesktop = getDesktopHost().isDesktop
+   const storedActiveTab = useUIStore((s) => s.activeSettingsTab)
+-  const activeTab = resolveVisibleSettingsTab(storedActiveTab)
++  const activeTab = resolveVisibleSettingsTab(storedActiveTab, !isDesktop)
+   const setActiveTab = useUIStore((s) => s.setActiveSettingsTab)
+   const pendingSettingsTab = useUIStore((s) => s.pendingSettingsTab)
+   const contentRef = useRef<HTMLDivElement>(null)
+@@ -129,10 +146,10 @@
+ 
+   useEffect(() => {
+     if (!pendingSettingsTab) return
+-    setActiveTab(resolveVisibleSettingsTab(pendingSettingsTab))
++    setActiveTab(resolveVisibleSettingsTab(pendingSettingsTab, !isDesktop))
+     if (contentRef.current) contentRef.current.scrollTop = 0
+     useUIStore.getState().setPendingSettingsTab(null)
+-  }, [pendingSettingsTab, setActiveTab])
++  }, [pendingSettingsTab, setActiveTab, isDesktop])
+ 
+   useEffect(() => {
+     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+@@ -165,8 +182,12 @@
+     [normalizedQuery, t],
+   )
+ 
+-  const filteredNav = useMemo(() => SETTINGS_NAV.filter(matchesEntry), [matchesEntry])
+-  const showAbout = matchesEntry(SETTINGS_NAV_ABOUT)
++  const navEntries = useMemo(
++    () => (isDesktop ? SETTINGS_NAV : SETTINGS_NAV.filter((entry) => H5_SETTINGS_TABS.has(entry.tab))),
++    [isDesktop],
++  )
++  const filteredNav = useMemo(() => navEntries.filter(matchesEntry), [navEntries, matchesEntry])
++  const showAbout = isDesktop && matchesEntry(SETTINGS_NAV_ABOUT)
+   const visibleEntries = useMemo(
+     () => (showAbout ? [...filteredNav, SETTINGS_NAV_ABOUT] : filteredNav),
+     [filteredNav, showAbout],
+@@ -282,7 +303,7 @@
+             {SERVER_CONNECTION_UI_ENABLED && activeTab === 'serverConnection' && <ServerConnectionSettings />}
+             {activeTab === 'activity' && <ActivitySettings />}
+             {activeTab === 'general' && <GeneralSettings />}
+-            {activeTab === 'voice' && <VoiceInputSettings />}
++            {activeTab === 'voice' && (isDesktop ? <VoiceInputSettings /> : <H5LockedSetting tab="voice" />)}
+             {activeTab === 'h5Access' && <H5AccessSettings />}
+             {activeTab === 'adapters' && <AdapterSettings />}
+             {activeTab === 'terminal' && <TerminalSettings showPreferences />}
+@@ -292,8 +313,8 @@
+             {activeTab === 'memory' && <MemorySettings />}
+             {activeTab === 'plugins' && <PluginSettings />}
+             {activeTab === 'pets' && <PetSettings />}
+-            {activeTab === 'browserUse' && <BrowserUseSettings />}
+-            {activeTab === 'computerUse' && <ComputerUseSettings />}
++            {activeTab === 'browserUse' && (isDesktop ? <BrowserUseSettings /> : <H5LockedSetting tab="browserUse" />)}
++            {activeTab === 'computerUse' && (isDesktop ? <ComputerUseSettings /> : <H5LockedSetting tab="computerUse" />)}
+             {activeTab === 'diagnostics' && <DiagnosticsSettings />}
+             {activeTab === 'about' && <AboutSettings />}
+           </div>
+@@ -387,3 +408,16 @@
+     </div>
+   )
+ }
++
++function H5LockedSetting({ tab }: { tab: 'browserUse' | 'computerUse' | 'voice' }) {
++  const t = useTranslation()
++  return (
++    <div data-testid={`h5-locked-setting-${tab}`}>
++      <SettingsPageHeader
++        title={t(`settings.tab.${tab}` as TranslationKey)}
++        description={H5_LOCKED_SETTINGS[tab] ?? ''}
++        className="mb-5"
++      />
++    </div>
++  )
++}

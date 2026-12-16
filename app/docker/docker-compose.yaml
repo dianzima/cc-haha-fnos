@@ -2,7 +2,7 @@ name: cc-haha-fnos
 
 services:
   cc-haha-server:
-    image: crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.0
+    image: crpi-jrkr7tzb94ueq9tg.cn-hangzhou.personal.cr.aliyuncs.com/dianzima/cc-haha-fnos:1.0.2
     container_name: cc-haha-server
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/usr/local/bin/fnos-init.sh"]

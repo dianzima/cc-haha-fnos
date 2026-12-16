@@ -36,6 +36,13 @@ chmod 0755 "$REPO"/bin/*
 # Windows checkouts introduce CRLF; upstream shebang scripts must stay LF.
 find "$REPO" -type f \( -name '*.sh' -o -path '*/bin/*' \) -exec sed -i 's/\r$//' {} +
 
+# fnOS patches on top of the pinned upstream commit (H5 management unlock etc.).
+echo "==> applying fnOS patches"
+for p in "$ROOT"/patches/*.patch; do
+  echo "    $(basename "$p")"
+  (cd "$REPO" && git apply -p1 "$p")
+done
+
 echo "==> generating icons"
 mkdir -p "$ROOT/app/ui/images"
 openssl base64 -d -A -in "$ROOT/assets/icon_64.png.b64" -out "$ROOT/app/ui/images/icon_64.png"

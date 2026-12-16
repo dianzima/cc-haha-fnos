@@ -8,8 +8,14 @@
         "label": "令牌保护",
         "initValue": "off",
         "options": [
-          { "label": "关闭（默认）：局域网内直接访问，无需输入令牌", "value": "off" },
-          { "label": "开启：访问时必须提供令牌", "value": "on" }
+          {
+            "label": "关闭（默认）：局域网内直接访问，无需输入令牌",
+            "value": "off"
+          },
+          {
+            "label": "开启：访问时必须提供令牌",
+            "value": "on"
+          }
         ],
         "rules": []
       },
@@ -19,7 +25,10 @@
         "label": "自定义令牌（可选，16-64 位字母数字）",
         "initValue": "",
         "rules": [
-          { "pattern": "^([A-Za-z0-9_-]{16,64})?$", "message": "16-64 位字母、数字、下划线或短横线，留空则沿用当前令牌" }
+          {
+            "pattern": "^([A-Za-z0-9_-]{16,64})?$",
+            "message": "16-64 位字母、数字、下划线或短横线，留空则沿用当前令牌"
+          }
         ]
       },
       {
@@ -37,14 +46,46 @@
         "label": "生成桌面端配对串",
         "initValue": "off",
         "options": [
-          { "label": "不生成（默认）", "value": "off" },
-          { "label": "生成（写入共享目录 CC-HAHA-桌面端配对.txt，5 分钟内有效）", "value": "on" }
+          {
+            "label": "不生成（默认）",
+            "value": "off"
+          },
+          {
+            "label": "生成（写入共享目录 CC-HAHA-桌面端配对.txt，5 分钟内有效）",
+            "value": "on"
+          }
         ],
         "rules": []
       },
       {
         "type": "tips",
         "helpText": "cc-haha 桌面端（Windows/Mac）通过「设置 → 服务端连接」连接本 NAS 后，可在桌面端修改 MCP、技能、插件、Agents、记忆、IM 接入、浏览器操控等设置（这些设置在手机/浏览器 H5 里是锁定的，只能看不能改）。选「生成」并保存后，把共享目录 CC-HAHA-桌面端配对.txt 里的 cchaha://connect?... 整行粘贴到桌面端即可；配对串 5 分钟内有效、只能使用一次，过期就回来再保存一次。"
+      }
+    ]
+  },
+  {
+    "stepTitle": "安卓端连接",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_qr_mode",
+        "label": "生成安卓端连接二维码",
+        "initValue": "off",
+        "options": [
+          {
+            "label": "不生成（默认）",
+            "value": "off"
+          },
+          {
+            "label": "生成（自动探测全部可用地址，二维码 PNG + 说明写入共享目录 CC-HAHA-安卓端连接/）",
+            "value": "on"
+          }
+        ],
+        "rules": []
+      },
+      {
+        "type": "tips",
+        "helpText": "H5 浏览器访问是默认连接方式（浏览器/手机直接打开 http://<NAS-IP>:<端口>/ 即可）。选「生成」并保存后，会自动探测 NAS 上的全部可用地址（局域网 / Tailscale / EasyTier 等），为每个地址生成一个安卓版 cc-haha App 可扫的二维码 PNG，连同「连接方式说明.txt」写入工作区共享目录的 CC-HAHA-安卓端连接/：在安卓 App 首页扫码，选与手机网络互通的地址那张即可连接。二维码内嵌当前 H5 访问令牌，请勿外传；在「访问令牌」里更换令牌后，再保存一次本设置刷新二维码。也可在安卓 App 手动输入地址与令牌。"
       }
     ]
   }

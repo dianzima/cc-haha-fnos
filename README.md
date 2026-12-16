@@ -18,6 +18,8 @@ fnOS 应用 cc-haha-fnos（Docker Compose）
 - 安装时自动生成 H5 访问令牌（写入工作区 `CC-HAHA-访问信息.txt`），用户无需填写：nginx 对未带凭据的请求自动附带该令牌，桌面入口 `/enter` 自动跳转登录；在飞牛应用中心 → CC-Haha → 设置 →「令牌保护」选「开启」后改为必须带令牌访问（cc-haha 的 H5 令牌设置是 desktop-only，H5 页面里改不了）。向导可选「自动检测本机网络地址」列出局域网/Tailscale 等全部地址。
 - 安全提示：默认免令牌访问（nginx 自动附带安装生成的令牌 / `/enter` 免认证跳转），仅适合局域网使用；不要把服务端口直接映射到公网；公网能访问到该端口前（端口映射、公网反代、FN Connect 转发等），务必先在「飞牛应用中心 → CC-Haha → 设置 → 令牌保护」选择「开启」并保存（或加反代鉴权）。
 - 应用入口仅管理员可见；项目文件挂在共享目录 `cc-haha-fnos/workspace`。
+- 连接方式：H5 浏览器访问为默认方式（浏览器/手机直接打开 `http://<NAS-IP>:<端口>/`）。飞牛应用中心 → CC-Haha → 设置 →「安卓端连接」选「生成」并保存后，自动探测 NAS 全部可用地址（局域网 / Tailscale / EasyTier），为每个地址生成安卓版 cc-haha 扫码连接二维码 PNG + `连接方式说明.txt`（写入共享目录 `CC-HAHA-安卓端连接/`），二维码内容为 `http://<地址>:<端口>/?h5Token=<当前 H5 访问令牌>`（含令牌，勿外传；换令牌后重新保存刷新）。
+- H5 浏览器端已解锁管理设置（手机连接、MCP、技能、插件、Agents、记忆、IM 接入），由 `patches/` 对上游固定 commit 打补丁实现；浏览器操控（无 Chromium 组件）、操作电脑（无图形桌面）、语音输入（HTTP 下无麦克风权限）保留锁定并说明原因。安全提示：H5 管理权限放开后，公网能访问到端口前务必先开启令牌保护。
 - 支持向导预置 Anthropic 兼容接口（`ANTHROPIC_BASE_URL/AUTH_TOKEN/MODEL`）。
 
 ## 构建
@@ -29,6 +31,8 @@ fnOS 应用 cc-haha-fnos（Docker Compose）
 bash scripts/prepare.sh        # 仅生成图标时也可运行
 fnpack build --nosign
 ```
+
+封装层代码在 `app/ccfnos/`（Python 3 标准库）：`cmd/{install,upgrade,config}_callback` 只是 `exec python3 ${TRIM_APPDEST}/ccfnos/cli.py <cmd>` 的薄壳。单测：`python -m unittest discover -s tests -t .`（开发机离线可跑）。出包前用 `bash scripts/sync-local.sh` 把仓库树同步到 `../cc-haha-fnos/`（保留该目录的 `app/docker/repo`、`sigx`、fpk）。
 
 镜像构建 workflow：`.github/workflows/build-image.yml`（手动触发或推送 `v*` 标签）。上游版本固定为 `NanmiCoder/cc-haha@da8fac8f36d1174343f177bdd45a9189cbd45ca4`。
 
