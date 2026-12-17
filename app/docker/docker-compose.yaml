@@ -36,9 +36,16 @@ services:
     container_name: cc-haha-web
     restart: unless-stopped
     ports:
-      - "${TRIM_SERVICE_PORT}:8080"
+      # IPv4 only: no [::] listener by default (review: no public IPv6 exposure).
+      - "0.0.0.0:${TRIM_SERVICE_PORT}:8080"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - cc-haha-server
+
+# Reuse fnOS's built-in user-defined bridge instead of creating cc-haha_default.
+networks:
+  default:
+    name: trim-default
+    external: true
 
